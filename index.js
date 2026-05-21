@@ -1,23 +1,40 @@
 const express = require('express');
 const cors = require('cors');
 const jwt = require('jsonwebtoken');
+const rateLimit = require('express-rate-limit');
 require('dotenv').config();
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 
 const app = express();
 const port = process.env.PORT || 5000;
 
+// Rate Limiters
+const generalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 200,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many requests, please try again later.' }
+});
+
+const authLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 30,
+  message: { message: 'Too many auth requests, please slow down.' }
+});
+
 // Middleware
 app.use(cors({
   origin: [
     'http://localhost:5173',
     'http://localhost:5174',
-    'https://ideavault-react.web.app', // placeholder for hosting URLs
+    'https://ideavault-react.web.app',
     'https://ideavault-react.firebaseapp.com'
   ],
   credentials: true
 }));
 app.use(express.json());
+app.use(generalLimiter); // apply to all routes
 
 // MongoDB Connection URI
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority`;
@@ -59,8 +76,8 @@ async function run() {
 
     console.log("Connected to MongoDB successfully!");
 
-    // JWT Generate Route
-    app.post('/jwt', async (req, res) => {
+    // JWT Generate Route (auth-specific rate limit applied)
+    app.post('/jwt', authLimiter, async (req, res) => {
       const user = req.body;
       const token = jwt.sign(user, process.env.JWT_SECRET || 'ideavault_jwt_secret_key_12345', {
         expiresIn: '7d'
