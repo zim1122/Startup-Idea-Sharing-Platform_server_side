@@ -224,6 +224,7 @@ async function run() {
             targetAudience: updateData.targetAudience,
             problemStatement: updateData.problemStatement,
             proposedSolution: updateData.proposedSolution,
+            updatedAt: new Date()  // track last modified timestamp
           }
         };
 
