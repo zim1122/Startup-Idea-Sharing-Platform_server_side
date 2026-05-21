@@ -76,6 +76,239 @@ async function run() {
 
     console.log("Connected to MongoDB successfully!");
 
+    // Seed database if empty with 4 demo startup ideas for each key segment
+    const count = await ideasCollection.countDocuments();
+    if (count === 0) {
+      const demoCreator = {
+        creatorEmail: "demo@ideavault.com",
+        creatorName: "IdeaVault Innovator",
+        creatorPhoto: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=150",
+        createdAt: new Date(),
+        commentCount: 0
+      };
+
+      const seedIdeas = [
+        // Tech Segment (4 ideas)
+        {
+          title: "CloudSync Pro",
+          shortDescription: "High-performance distributed cloud file sync for media workflows.",
+          detailedDescription: "CloudSync Pro utilizes multi-threaded parallel uploads and smart delta-sync algorithms to help remote video editors sync heavy files without latency.",
+          category: "Tech",
+          tags: ["SaaS", "Cloud", "Video Editing"],
+          imageUrl: "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?q=80&w=600",
+          budget: "10,000",
+          targetAudience: "Creative agencies and remote video editors",
+          problemStatement: "Syncing large raw video files (4K/8K) to the cloud is slow and disrupts collaborative workflows.",
+          proposedSolution: "Introduce peer-to-peer local caching combined with cloud-parallel block uploads to bypass single-server bandwidth caps.",
+          ...demoCreator
+        },
+        {
+          title: "DevDock",
+          shortDescription: "Collaborative containerized IDE with real-time pair programming.",
+          detailedDescription: "A fully browser-based coding platform running insulated dev environments where multiple coders can share terminals, run commands, and preview outputs instantly.",
+          category: "Tech",
+          tags: ["IDE", "Docker", "DevOps"],
+          imageUrl: "https://images.unsplash.com/photo-1607799279861-4dd421887fb3?q=80&w=600",
+          budget: "15,000",
+          targetAudience: "Software engineering teams and bootcamps",
+          problemStatement: "Setting up local development environments consumes hours of developers' time and causes configuration drift.",
+          proposedSolution: "Create standardized container templates that launch instantly in the browser with pre-configured linter and debugger systems.",
+          ...demoCreator
+        },
+        {
+          title: "API-Guard",
+          shortDescription: "Automated vulnerability scanner for public application interfaces.",
+          detailedDescription: "An automated security tool that continuously tests your production APIs against OWASP Top 10 vulnerabilities, providing live remediation guidance.",
+          category: "Tech",
+          tags: ["Security", "API", "SecOps"],
+          imageUrl: "https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=600",
+          budget: "8,000",
+          targetAudience: "FinTech startups and digital health platforms",
+          problemStatement: "API endpoints are frequently exposed without proper authentication checks, leading to data breaches.",
+          proposedSolution: "Implement continuous fuzzing and signature-based requests that mimic real-world cyberattacks to identify weak routes.",
+          ...demoCreator
+        },
+        {
+          title: "DesignCraft Studio",
+          shortDescription: "No-code compiler converting vector designs to clean React components.",
+          detailedDescription: "An AI-powered design compiler that reads Figma files and outputs fully interactive, styled, and documented React component packages.",
+          category: "Tech",
+          tags: ["No-Code", "Figma", "React"],
+          imageUrl: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?q=80&w=600",
+          budget: "12,000",
+          targetAudience: "UI/UX designers and front-end developers",
+          problemStatement: "Handovers from design to engineering lead to misaligned layouts, bloated code, and delayed release cycles.",
+          proposedSolution: "Develop a layout semantic analyzer that parses vector constraints into absolute Tailwind or CSS grid classes.",
+          ...demoCreator
+        },
+
+        // Health Segment (4 ideas)
+        {
+          title: "AeroBreath",
+          shortDescription: "Smart inhaler system tracking air quality and pollution levels.",
+          detailedDescription: "A physical inhaler sleeve paired with a mobile app that warns asthma patients about high PM2.5 levels, ozone, or pollen before they enter risk zones.",
+          category: "Health",
+          tags: ["MedTech", "IoT", "Asthma"],
+          imageUrl: "https://images.unsplash.com/photo-1584036561566-baf241f2c44e?q=80&w=600",
+          budget: "25,000",
+          targetAudience: "Asthma sufferers and pulmonary health clinics",
+          problemStatement: "Patients trigger severe asthma flare-ups because they lack visibility into localized, real-time pollution spikes.",
+          proposedSolution: "Build a micro-sensor sleeve that logs coordinate locations, weather metrics, and inhaler usage to generate pollution heatmaps.",
+          ...demoCreator
+        },
+        {
+          title: "NutraScan Mobile",
+          shortDescription: "Pocket spectral analyzer identifying organic pesticide levels.",
+          detailedDescription: "NutraScan uses custom camera filters to identify surface chemical signatures on fresh produce, ensuring clean eating.",
+          category: "Health",
+          tags: ["Nutrition", "Wellness", "Organic"],
+          imageUrl: "https://images.unsplash.com/photo-1498837167922-ddd27525d352?q=80&w=600",
+          budget: "14,000",
+          targetAudience: "Health-conscious consumers and organic chefs",
+          problemStatement: "Chemical pesticides are invisible, and consumers cannot verify organic claims at the grocery counter.",
+          proposedSolution: "Leverage multispectral light reflection analysis to match chemical signatures against verified databases.",
+          ...demoCreator
+        },
+        {
+          title: "TeleScribe HIPAA",
+          shortDescription: "AI clinical transcription system for outpatient providers.",
+          detailedDescription: "An AI voice assistant designed to transcribe doctor-patient conversations, filtering out small talk to draft medical notes.",
+          category: "Health",
+          tags: ["AI", "Clinical", "Transcription"],
+          imageUrl: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=600",
+          budget: "18,000",
+          targetAudience: "Outpatient practitioners and private clinics",
+          problemStatement: "Doctors spend over 3 hours a day filling out electronic health records, reducing time spent on patient care.",
+          proposedSolution: "Deploy a fine-tuned medical vocabulary transcript engine that converts dialogues into standardized medical charts.",
+          ...demoCreator
+        },
+        {
+          title: "SleepSonic Band",
+          shortDescription: "Deep sleep optimizer via bone-conduction frequency modulation.",
+          detailedDescription: "SleepSonic is a lightweight sleep band that monitors brainwaves and triggers soft auditory beats to extend deep sleep cycles.",
+          category: "Health",
+          tags: ["Sleep", "IoT", "Biohacking"],
+          imageUrl: "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?q=80&w=600",
+          budget: "20,000",
+          targetAudience: "Chronic insomniacs and biohackers",
+          problemStatement: "Poor sleep quality costs billions in lost productivity and elevates risks for metabolic disorders.",
+          proposedSolution: "Implement real-time EEG analysis synced with bone-conduction speakers to project slow-wave beats at key sleep phases.",
+          ...demoCreator
+        },
+
+        // AI Segment (4 ideas)
+        {
+          title: "PredictiveFlow",
+          shortDescription: "Logistics demand forecasting platform powered by neural networks.",
+          detailedDescription: "An enterprise supply chain tool that analyzes sales velocity, macroeconomic shifts, and shipping times to predict inventory requirements.",
+          category: "AI",
+          tags: ["Logistics", "Enterprise", "Demand"],
+          imageUrl: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=600",
+          budget: "30,000",
+          targetAudience: "Global retailers and third-party logistics firms",
+          problemStatement: "Retailers lose capital because they either overstock dead items or suffer out-of-stock scenarios on high-demand goods.",
+          proposedSolution: "Build a temporal transformer model that predicts granular stock requirements down to specific postal codes.",
+          ...demoCreator
+        },
+        {
+          title: "LingoBots Auto",
+          shortDescription: "Autonomous translation agents for multi-lingual databases.",
+          detailedDescription: "An AI localized catalog manager that translates e-commerce product listings and support documents while preserving local slang and context.",
+          category: "AI",
+          tags: ["Translation", "NLP", "Localization"],
+          imageUrl: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=600",
+          budget: "11,000",
+          targetAudience: "E-commerce expansion brands and international startups",
+          problemStatement: "Standard translations strip context and technical jargon, rendering product catalogs unappealing to global buyers.",
+          proposedSolution: "Use multi-turn context parsing models trained on localized market idioms and localized SEO search terms.",
+          ...demoCreator
+        },
+        {
+          title: "InsightLens QA",
+          shortDescription: "Industrial computer vision scanner for manufacturing lines.",
+          detailedDescription: "InsightLens connects high-definition cameras to production lines to detect micro-cracks, alignment shifts, and cosmetic damage in real-time.",
+          category: "AI",
+          tags: ["Manufacturing", "Vision", "Quality Control"],
+          imageUrl: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=600",
+          budget: "22,000",
+          targetAudience: "Automotive and aerospace component factories",
+          problemStatement: "Manual quality assurance misses micro-defects, causing expensive product recalls and warranty claims.",
+          proposedSolution: "Deploy high-speed edge computing units running anomaly-detection autoencoders trained on normal product samples.",
+          ...demoCreator
+        },
+        {
+          title: "SynthMedia AI",
+          shortDescription: "Script-to-video studio converting blog posts to documentaries.",
+          detailedDescription: "A generative video studio that digests long articles and produces structured videos with appropriate B-roll footage, scripts, and synthetic voiceovers.",
+          category: "AI",
+          tags: ["Video", "Generative", "Marketing"],
+          imageUrl: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?q=80&w=600",
+          budget: "15,000",
+          targetAudience: "Content marketers and digital publishers",
+          problemStatement: "Video production is expensive and time-consuming, preventing written content creators from entering visual platforms.",
+          proposedSolution: "Map textual key-concepts to semantic tags, automatically pull relevant public domain B-roll, and splice them with voiceovers.",
+          ...demoCreator
+        },
+
+        // Education Segment (4 ideas)
+        {
+          title: "MathQuest Adaptive",
+          shortDescription: "Gamified math program adjusting difficulty dynamically for kids.",
+          detailedDescription: "MathQuest turns mathematical calculations into RPG adventures, adjusting level difficulty parameters dynamically based on user response times.",
+          category: "Education",
+          tags: ["EdTech", "Gamification", "Mathematics"],
+          imageUrl: "https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=600",
+          budget: "13,000",
+          targetAudience: "Primary school educators and homeschooling parents",
+          problemStatement: "Traditional math homework is dry, causing children to lose interest or fall behind if they cannot match the class speed.",
+          proposedSolution: "Build a game loop where numerical correct answers reward avatars, backed by cognitive speed calculators that adjust equations.",
+          ...demoCreator
+        },
+        {
+          title: "UniShare Rentals",
+          shortDescription: "Verified student marketplace for digital textbook rentals.",
+          detailedDescription: "UniShare is a student-only platform offering cheap textbook rentals, verified study notes, and syllabus study guides.",
+          category: "Education",
+          tags: ["Textbooks", "University", "Rentals"],
+          imageUrl: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?q=80&w=600",
+          budget: "7,000",
+          targetAudience: "College students and university bookstores",
+          problemStatement: "College textbooks are overpriced, forcing students to pay massive sums for books they only use for one semester.",
+          proposedSolution: "Build a secure PDF rental locker using student email verification, enforcing reading-only access during the rental terms.",
+          ...demoCreator
+        },
+        {
+          title: "LangVR Classroom",
+          shortDescription: "Immersive VR conversational simulations for language learners.",
+          detailedDescription: "LangVR places users in realistic virtual scenarios—like checking into a hotel or ordering food—where they converse with native-speaking AI bots.",
+          category: "Education",
+          tags: ["Virtual Reality", "Languages", "Simulations"],
+          imageUrl: "https://images.unsplash.com/photo-1593508512255-86ab42a8e620?q=80&w=600",
+          budget: "24,000",
+          targetAudience: "Language institutions and self-directed learners",
+          problemStatement: "Language learners struggle with conversational confidence because textbooks fail to replicate conversational anxiety.",
+          proposedSolution: "Design VR scenes backed by high-accuracy speech-to-text translators and natural language generator dialogue hubs.",
+          ...demoCreator
+        },
+        {
+          title: "SkillPath Career",
+          shortDescription: "Dynamic skill path designer matching global employment data.",
+          detailedDescription: "A career coaching system that scans active global tech job postings to recommend optimal micro-credentials and bootcamps.",
+          category: "Education",
+          tags: ["Career", "Micro-Credentials", "Bootcamps"],
+          imageUrl: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=600",
+          budget: "9,000",
+          targetAudience: "Career switchers and graduating college seniors",
+          problemStatement: "Curriculum designs lag behind market shifts, leading to students studying obsolete toolsets.",
+          proposedSolution: "Perform continuous scraper analysis on job sites to score skills and construct step-by-step training paths.",
+          ...demoCreator
+        }
+      ];
+
+      await ideasCollection.insertMany(seedIdeas);
+      console.log("Seeded database with initial demo startup ideas.");
+    }
+
     // JWT Generate Route (auth-specific rate limit applied)
     app.post('/jwt', authLimiter, async (req, res) => {
       const user = req.body;
