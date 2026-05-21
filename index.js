@@ -515,6 +515,15 @@ async function run() {
     app.post('/comments', verifyToken, async (req, res) => {
       try {
         const commentData = req.body;
+
+        // Validation checks
+        if (!commentData.text || !commentData.text.trim()) {
+          return res.status(400).send({ message: 'Comment text cannot be empty' });
+        }
+        if (!commentData.ideaId) {
+          return res.status(400).send({ message: 'Idea ID is required' });
+        }
+
         const newComment = {
           ideaId: commentData.ideaId,
           userEmail: req.decoded.email,
