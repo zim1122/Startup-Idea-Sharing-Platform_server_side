@@ -92,7 +92,7 @@ async function run() {
     // 1. GET /ideas - Fetch ideas with search (title) and category filter
     app.get('/ideas', async (req, res) => {
       try {
-        const { search, category } = req.query;
+        const { search, category, page, limit } = req.query;
         let query = {};
 
         if (search) {
@@ -102,8 +102,19 @@ async function run() {
           query.category = category;
         }
 
-        const ideas = await ideasCollection.find(query).sort({ createdAt: -1 }).toArray();
-        res.send(ideas);
+        const pageNum = parseInt(page) || 1;
+        const limitNum = parseInt(limit) || 0; // 0 = no limit (return all)
+        const skip = limitNum > 0 ? (pageNum - 1) * limitNum : 0;
+
+        const total = await ideasCollection.countDocuments(query);
+        const ideas = await ideasCollection
+          .find(query)
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limitNum)
+          .toArray();
+
+        res.send({ ideas, total, page: pageNum, limit: limitNum });
       } catch (error) {
         res.status(500).send({ message: 'Error retrieving ideas', error: error.message });
       }
@@ -399,6 +410,15 @@ async function run() {
 }
 
 run().catch(console.dir);
+
+// Health Check Endpoint
+app.get('/health', (req, res) => {
+  res.send({
+    status: 'ok',
+    uptime: process.uptime().toFixed(2) + 's',
+    timestamp: new Date().toISOString()
+  });
+});
 
 // Root Endpoint
 app.get('/', (req, res) => {
