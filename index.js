@@ -37,7 +37,7 @@ app.use(express.json());
 app.use(generalLimiter); // apply to all routes
 
 // MongoDB Connection URI
-const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority`;
+const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.6wqb9pz.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
 // Fallback local URI for testing/dev if no credentials provided
 const localUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/ideavault";
 const finalUri = (process.env.DB_USER && process.env.DB_PASS && !process.env.DB_USER.includes('your_')) ? uri : localUri;
