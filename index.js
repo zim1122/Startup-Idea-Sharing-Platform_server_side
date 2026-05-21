@@ -40,7 +40,7 @@ app.use(generalLimiter); // apply to all routes
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority`;
 // Fallback local URI for testing/dev if no credentials provided
 const localUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/ideavault";
-const finalUri = (process.env.DB_USER && process.env.DB_PASS) ? uri : localUri;
+const finalUri = (process.env.DB_USER && process.env.DB_PASS && !process.env.DB_USER.includes('your_')) ? uri : localUri;
 
 const client = new MongoClient(finalUri, {
   serverApi: {
