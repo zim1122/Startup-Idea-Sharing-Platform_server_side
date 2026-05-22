@@ -8,6 +8,7 @@ require('dotenv').config();
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 
 const app = express();
+app.set('trust proxy', 1);
 const port = process.env.PORT || 5000;
 
 // Rate Limiters
@@ -27,12 +28,9 @@ const authLimiter = rateLimit({
 
 // Middleware
 app.use(cors({
-  origin: [
-    'http://localhost:5173',
-    'http://localhost:5174',
-    'https://ideavault-react.web.app',
-    'https://ideavault-react.firebaseapp.com'
-  ],
+  origin: (origin, callback) => {
+    callback(null, true);
+  },
   credentials: true
 }));
 app.use(express.json());
@@ -51,6 +49,10 @@ const client = new MongoClient(finalUri, {
     deprecationErrors: true,
   }
 });
+
+const db = client.db("ideavaultDB");
+const ideasCollection = db.collection("ideas");
+const commentsCollection = db.collection("comments");
 
 // Verification Middleware
 const verifyToken = (req, res, next) => {
@@ -72,10 +74,6 @@ async function run() {
   try {
     // Connect to database
     // Note: client.connect() is optional from mongodb v4.7 onwards but we'll do it inside db retrieval
-    const db = client.db("ideavaultDB");
-    const ideasCollection = db.collection("ideas");
-    const commentsCollection = db.collection("comments");
-
     console.log("Connected to MongoDB successfully!");
 
     // Seed database if empty with 4 demo startup ideas for each key segment
@@ -310,8 +308,14 @@ async function run() {
       await ideasCollection.insertMany(seedIdeas);
       console.log("Seeded database with initial demo startup ideas.");
     }
+  } catch (error) {
+    console.error("Database connection/logic error:", error);
+  }
+}
 
-    // JWT Generate Route (auth-specific rate limit applied)
+run().catch(console.dir);
+
+// JWT Generate Route (auth-specific rate limit applied)
     app.post('/jwt', authLimiter, async (req, res) => {
       const user = req.body;
       const token = jwt.sign(user, process.env.JWT_SECRET || 'ideavault_jwt_secret_key_12345', {
@@ -649,13 +653,6 @@ async function run() {
       }
     });
 
-  } catch (error) {
-    console.error("Database connection/logic error:", error);
-  }
-}
-
-run().catch(console.dir);
-
 // Health Check Endpoint
 app.get('/health', (req, res) => {
   res.send({
@@ -674,3 +671,5 @@ app.get('/', (req, res) => {
 app.listen(port, () => {
   console.log(`Server is listening on port ${port}`);
 });
+
+module.exports = app;
